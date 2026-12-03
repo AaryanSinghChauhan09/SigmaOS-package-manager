@@ -1,6 +1,6 @@
 //! SigmaPackageManager - Package Management System
 //!
-//! Provides comprehensive package management inspired by Arch (pacman), Debian (apt), and CachyOS.
+//! Provides comprehensive package management SigmaOS-native component
 //! Supports package installation, removal, updates, repositories, and dependency resolution.
 
 

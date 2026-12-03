@@ -1,6 +1,6 @@
 //! SigmaPackageManager - Package Management Interface
 //!
-//! Inspired by APT (Linux Mint) and Pacman (Arch), this module provides a unified
+//! SigmaOS-native component
 //! package management interface supporting multiple package formats.
 
 

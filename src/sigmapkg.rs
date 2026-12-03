@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 SigmaOS Contributors
 
 //! SigmaPkg - Package Manager
 //!
-//! SigmaPkg provides package management for SigmaOS, inspired by apt/dnf from Linux.
+//! SigmaPkg provides package management for SigmaOS, SigmaOS-native component
 
 extern crate alloc;
 
