@@ -42,19 +42,13 @@ pub trait PackageBackend {
     fn installed(&self) -> InstalledSet;
 
     /// Install `name` (optionally at `version` constraint).
-    fn install(&mut self, name: &str, version: Option<&str>)
-        -> Result<(), BackendError>;
+    fn install(&mut self, name: &str, version: Option<&str>) -> Result<(), BackendError>;
 
     /// Remove `name`.
     fn remove(&mut self, name: &str) -> Result<(), BackendError>;
 
     /// Upgrade `name` from `old` to `new`.
-    fn upgrade(
-        &mut self,
-        name: &str,
-        old: &str,
-        new: &str,
-    ) -> Result<(), BackendError>;
+    fn upgrade(&mut self, name: &str, old: &str, new: &str) -> Result<(), BackendError>;
 
     /// Backend identifier for logs (`memory`, `pacman`, ...).
     fn name(&self) -> &'static str;
@@ -87,11 +81,7 @@ impl PackageBackend for MemoryBackend {
         self.packages.clone()
     }
 
-    fn install(
-        &mut self,
-        name: &str,
-        version: Option<&str>,
-    ) -> Result<(), BackendError> {
+    fn install(&mut self, name: &str, version: Option<&str>) -> Result<(), BackendError> {
         if self.packages.contains_key(name) {
             return Err(BackendError::Conflict(format!(
                 "{} already installed",
@@ -112,12 +102,7 @@ impl PackageBackend for MemoryBackend {
         Ok(())
     }
 
-    fn upgrade(
-        &mut self,
-        name: &str,
-        old: &str,
-        new: &str,
-    ) -> Result<(), BackendError> {
+    fn upgrade(&mut self, name: &str, old: &str, new: &str) -> Result<(), BackendError> {
         match self.packages.get(name) {
             Some(v) if v == old => {
                 self.packages.insert(name.to_string(), new.to_string());
@@ -154,6 +139,16 @@ pub trait CommandRunner {
     fn run(&mut self, prog: &str, args: &[String]) -> Result<(i32, String), String>;
 }
 
+/// True when `prog` resolves on PATH.
+fn on_path(prog: &str) -> bool {
+    std::env::var_os("PATH").is_some_and(|paths| {
+        std::env::split_paths(&paths).any(|d| {
+            let c = d.join(prog);
+            c.is_file()
+        })
+    })
+}
+
 /// Real runner using `std::process::Command`.
 #[derive(Debug, Default)]
 pub struct SystemRunner;
@@ -185,16 +180,22 @@ impl<R: CommandRunner> PacmanBackend<R> {
         let mut full = vec![args[0].clone()];
         full.extend(self.default_flags.iter().cloned());
         full.extend(args[1..].iter().cloned());
-        let (code, stderr) = self
-            .runner
-            .run("pacman", &full)
-            .map_err(|e| BackendError::ToolFailed {
-                tool: "pacman".into(),
-                stderr: e,
-            })?;
+        // Prefer sigmaos-pacman — it accepts pacman-style flags natively.
+        let prog = if on_path("sigmaos-pacman") {
+            "sigmaos-pacman"
+        } else {
+            "pacman"
+        };
+        let (code, stderr) =
+            self.runner
+                .run(prog, &full)
+                .map_err(|e| BackendError::ToolFailed {
+                    tool: prog.into(),
+                    stderr: e,
+                })?;
         if code != 0 {
             return Err(BackendError::ToolFailed {
-                tool: "pacman".into(),
+                tool: prog.into(),
                 stderr,
             });
         }
@@ -210,11 +211,7 @@ impl<R: CommandRunner> PackageBackend for PacmanBackend<R> {
         InstalledSet::new()
     }
 
-    fn install(
-        &mut self,
-        name: &str,
-        _version: Option<&str>,
-    ) -> Result<(), BackendError> {
+    fn install(&mut self, name: &str, _version: Option<&str>) -> Result<(), BackendError> {
         self.pacman(&["-S".into(), name.to_string()])
     }
 
@@ -222,12 +219,7 @@ impl<R: CommandRunner> PackageBackend for PacmanBackend<R> {
         self.pacman(&["-R".into(), name.to_string()])
     }
 
-    fn upgrade(
-        &mut self,
-        name: &str,
-        _old: &str,
-        new: &str,
-    ) -> Result<(), BackendError> {
+    fn upgrade(&mut self, name: &str, _old: &str, new: &str) -> Result<(), BackendError> {
         self.pacman(&["-S".into(), format!("{}={}", name, new)])
     }
 
@@ -280,12 +272,8 @@ mod tests {
     fn pacman_builds_argv() {
         struct FakeRunner;
         impl CommandRunner for FakeRunner {
-            fn run(
-                &mut self,
-                prog: &str,
-                args: &[String],
-            ) -> Result<(i32, String), String> {
-                assert_eq!(prog, "pacman");
+            fn run(&mut self, prog: &str, args: &[String]) -> Result<(i32, String), String> {
+                assert!(prog == "pacman" || prog == "sigmaos-pacman");
                 assert_eq!(args[0], "-S");
                 assert!(args.contains(&"--noconfirm".to_string()));
                 assert_eq!(args.last().unwrap(), "foo");
@@ -301,11 +289,7 @@ mod tests {
     fn pacman_failure_is_tool_failed() {
         struct BadRunner;
         impl CommandRunner for BadRunner {
-            fn run(
-                &mut self,
-                _p: &str,
-                _a: &[String],
-            ) -> Result<(i32, String), String> {
+            fn run(&mut self, _p: &str, _a: &[String]) -> Result<(i32, String), String> {
                 Ok((1, "error: target not found".into()))
             }
         }

@@ -3,14 +3,9 @@
 //! Provides comprehensive package management SigmaOS-native component
 //! Supports package installation, removal, updates, repositories, and dependency resolution.
 
-
 extern crate alloc;
 
-use alloc::{
-    collections::BTreeMap,
-    string::{String, ToString},
-    vec::Vec,
-};
+use alloc::{collections::BTreeMap, string::String, vec::Vec};
 
 /// Package status
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -236,7 +231,9 @@ pub fn init_sigmapackagemanager() {
 
 /// Get the global SigmaPackageManager instance
 pub fn get_sigmapackagemanager() -> Option<std::sync::MutexGuard<'static, SigmaPackageManager>> {
-    SIGMAPACKAGEMANAGER_INSTANCE.get().and_then(|m| m.lock().ok())
+    SIGMAPACKAGEMANAGER_INSTANCE
+        .get()
+        .and_then(|m| m.lock().ok())
 }
 
 /// Convenience function to add a package

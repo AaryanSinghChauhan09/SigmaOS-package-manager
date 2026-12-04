@@ -9,7 +9,9 @@ pub struct TransactionHistory {
 impl TransactionHistory {
     /// Creates a new empty [`TransactionHistory`].
     pub fn new() -> Self {
-        Self { entries: Vec::new() }
+        Self {
+            entries: Vec::new(),
+        }
     }
 
     /// Appends a transaction to the history.

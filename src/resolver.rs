@@ -29,7 +29,9 @@ pub struct DependencyResolver {
 impl DependencyResolver {
     /// Creates a new empty [`DependencyResolver`].
     pub fn new() -> Self {
-        Self { repo: HashMap::new() }
+        Self {
+            repo: HashMap::new(),
+        }
     }
 
     /// Registers a package in the resolver's repository.
@@ -78,6 +80,7 @@ impl DependencyResolver {
 }
 
 /// Checks whether `name` appears before `before` in `order`.
+#[cfg(test)]
 fn comes_before(order: &[String], name: &str, before: &str) -> bool {
     let pos_name = order.iter().position(|x| x == name);
     let pos_before = order.iter().position(|x| x == before);
@@ -127,7 +130,10 @@ mod tests {
         // Act
         let result = r.resolve("ghost");
         // Assert
-        assert!(matches!(result, Err(PackageManagerError::PackageNotFound(_))));
+        assert!(matches!(
+            result,
+            Err(PackageManagerError::PackageNotFound(_))
+        ));
     }
 
     // AAA: Arrange package with no deps, Act resolve, Assert single-element list.

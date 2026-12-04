@@ -95,13 +95,7 @@ mod tests {
         j.record(Op::Remove("b".into()), true);
         j.record(Op::Install("c".into()), false); // failed op has no inverse applied
         let ops = j.rollback_ops();
-        assert_eq!(
-            ops,
-            vec![
-                Op::Install("b".into()),
-                Op::Remove("a".into())
-            ]
-        );
+        assert_eq!(ops, vec![Op::Install("b".into()), Op::Remove("a".into())]);
     }
 
     // AAA: invert mapping sanity.

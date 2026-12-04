@@ -3,7 +3,6 @@
 //! SigmaOS-native component
 //! package management interface supporting multiple package formats.
 
-
 extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::string::String;
@@ -291,8 +290,7 @@ static SIGMAPACKAGEMANAGER_INSTANCE: std::sync::OnceLock<std::sync::Mutex<SigmaP
 
 /// Initialize the global SigmaPackageManager instance
 pub fn init_sigmapackagemanager() {
-    let _ = SIGMAPACKAGEMANAGER_INSTANCE
-        .set(std::sync::Mutex::new(SigmaPackageManager::new()));
+    let _ = SIGMAPACKAGEMANAGER_INSTANCE.set(std::sync::Mutex::new(SigmaPackageManager::new()));
 }
 
 /// Get the global SigmaPackageManager instance

@@ -102,10 +102,7 @@ mod tests {
     #[test]
     fn commit_installs_all() {
         let mut b = MemoryBackend::new();
-        let mut tx = Transaction::new(vec![
-            Op::Install("a".into()),
-            Op::Install("b".into()),
-        ]);
+        let mut tx = Transaction::new(vec![Op::Install("a".into()), Op::Install("b".into())]);
         let mut eng = TransactionEngine::new(&mut b);
         let out = eng.execute(&mut tx);
         assert_eq!(out, ExecOutcome::Committed);
@@ -125,7 +122,13 @@ mod tests {
         ]);
         let mut eng = TransactionEngine::new(&mut b);
         let out = eng.execute(&mut tx);
-        assert!(matches!(out, ExecOutcome::Failed { rollback_ok: true, .. }));
+        assert!(matches!(
+            out,
+            ExecOutcome::Failed {
+                rollback_ok: true,
+                ..
+            }
+        ));
         // c was rolled back.
         assert!(!b.packages.contains_key("c"));
         assert!(b.packages.contains_key("a"));
