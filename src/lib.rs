@@ -111,37 +111,160 @@ impl PacmanBackend {
     }
 }
 
+/// Prefer `sigmaos-pacman` (accepts pacman flags natively), else `pacman`.
+fn pacman_prog() -> &'static str {
+    if std::process::Command::new("sigmaos-pacman")
+        .arg("--version")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+    {
+        "sigmaos-pacman"
+    } else {
+        "pacman"
+    }
+}
+
+/// Run `pacman` (or `sigmaos-pacman`, which accepts pacman flags) and
+/// return stdout on success.
+fn pacman_out(args: &[&str]) -> Result<String, PackageError> {
+    let prog = pacman_prog();
+    let out = std::process::Command::new(prog)
+        .args(args)
+        .output()
+        .map_err(|e| PackageError::QueryError(format!("{prog}: {e}")))?;
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        return Err(PackageError::QueryError(format!(
+            "{prog} {} failed: {stderr}",
+            args.join(" ")
+        )));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// Run a mutating pacman command; maps failure to the given error ctor.
+fn pacman_mut(args: &[&str], err: fn(String) -> PackageError) -> Result<(), PackageError> {
+    pacman_out(args).map(|_| ()).map_err(|e| match e {
+        PackageError::QueryError(m) => err(m),
+        other => other,
+    })
+}
+
+/// Parse `pacman -Q` / `pacman -Si`-style "key : value" fields.
+fn field<'a>(text: &'a str, key: &str) -> Option<&'a str> {
+    for line in text.lines() {
+        if let Some((k, v)) = line.split_once(':') {
+            if k.trim() == key {
+                return Some(v.trim());
+            }
+        }
+    }
+    None
+}
+
 /// Implement PackageQuery for PacmanBackend
 /// Query operations (read-only)
 impl PackageQuery for PacmanBackend {
     fn search(&self, query: &str) -> Result<Vec<Package>, PackageError> {
-        println!("Searching for packages matching: {}", query);
-        Ok(vec![])
+        if query.trim().is_empty() {
+            return Err(PackageError::InvalidName(query.to_string()));
+        }
+        let out = pacman_out(&["-Ss", query])?;
+        let mut pkgs = Vec::new();
+        let mut lines = out.lines().peekable();
+        while let Some(header) = lines.next() {
+            // Header: "repo/name version" — description follows indented.
+            let header = header.trim();
+            if header.is_empty() || header.starts_with(char::is_whitespace) {
+                continue;
+            }
+            let mut parts = header.split_whitespace();
+            let (Some(repo_name), Some(version)) = (parts.next(), parts.next()) else {
+                continue;
+            };
+            let name = repo_name.rsplit('/').next().unwrap_or(repo_name);
+            let description = lines.next().map(str::trim).unwrap_or_default().to_string();
+            pkgs.push(Package {
+                name: name.to_string(),
+                version: version.to_string(),
+                description,
+                dependencies: vec![],
+            });
+        }
+        Ok(pkgs)
     }
 
     fn info(&self, name: &str) -> Result<Package, PackageError> {
-        println!("Getting info for package: {}", name);
+        let out = pacman_out(&["-Si", name])
+            .map_err(|e| PackageError::NotFound(format!("{name}: {e}")))?;
+        let get = |k: &str| field(&out, k).unwrap_or_default().to_string();
+        let deps = field(&out, "Depends On")
+            .map(|d| {
+                d.split_whitespace()
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default();
         Ok(Package {
-            name: name.to_string(),
-            version: "1.0.0".to_string(),
-            description: "Package description".to_string(),
-            dependencies: vec![],
+            name: get("Name"),
+            version: get("Version"),
+            description: get("Description"),
+            dependencies: deps,
         })
     }
 
     fn list_installed(&self) -> Result<Vec<Package>, PackageError> {
-        println!("Listing installed packages");
-        Ok(vec![])
+        let out = pacman_out(&["-Q"])?;
+        let mut pkgs = Vec::new();
+        for line in out.lines() {
+            // "name version" — version is the last whitespace-separated field.
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
+            }
+            match line.rsplit_once(' ') {
+                Some((name, version)) => pkgs.push(Package {
+                    name: name.to_string(),
+                    version: version.to_string(),
+                    description: String::new(),
+                    dependencies: vec![],
+                }),
+                None => pkgs.push(Package {
+                    name: line.to_string(),
+                    version: String::new(),
+                    description: String::new(),
+                    dependencies: vec![],
+                }),
+            }
+        }
+        Ok(pkgs)
     }
 
     fn is_installed(&self, name: &str) -> Result<bool, PackageError> {
-        println!("Checking if {} is installed", name);
-        Ok(false)
+        Ok(std::process::Command::new(pacman_prog())
+            .args(["-Q", name])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false))
     }
 
     fn dependencies(&self, name: &str) -> Result<Vec<String>, PackageError> {
-        println!("Getting dependencies for {}", name);
-        Ok(vec![])
+        let out = pacman_out(&["-Qi", name])
+            .map_err(|e| PackageError::NotFound(format!("{name}: {e}")))?;
+        Ok(field(&out, "Depends On")
+            .map(|d| {
+                d.split_whitespace()
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default())
     }
 }
 
@@ -149,28 +272,29 @@ impl PackageQuery for PacmanBackend {
 /// Command operations (write)
 impl PackageCommand for PacmanBackend {
     fn install(&mut self, name: &str) -> Result<(), PackageError> {
-        println!("Installing package: {}", name);
-        Ok(())
+        pacman_mut(
+            &["-S", "--needed", "--noconfirm", name],
+            PackageError::InstallFailed,
+        )
     }
 
     fn remove(&mut self, name: &str) -> Result<(), PackageError> {
-        println!("Removing package: {}", name);
-        Ok(())
+        pacman_mut(&["-R", "--noconfirm", name], PackageError::RemoveFailed)
     }
 
     fn update(&mut self, name: &str) -> Result<(), PackageError> {
-        println!("Updating package: {}", name);
-        Ok(())
+        pacman_mut(
+            &["-S", "--needed", "--noconfirm", name],
+            PackageError::InstallFailed,
+        )
     }
 
     fn update_all(&mut self) -> Result<(), PackageError> {
-        println!("Updating all packages");
-        Ok(())
+        pacman_mut(&["-Su", "--noconfirm"], PackageError::InstallFailed)
     }
 
     fn sync(&mut self) -> Result<(), PackageError> {
-        println!("Syncing package database");
-        Ok(())
+        pacman_mut(&["-Sy"], PackageError::QueryError)
     }
 }
 
@@ -230,23 +354,27 @@ pub trait UpdateStrategy {
     fn execute(&self, manager: &mut PackageManager) -> Result<(), PackageError>;
 }
 
-/// Full update strategy
+/// Full update strategy: sync databases, then upgrade everything.
 pub struct FullUpdateStrategy;
 
 impl UpdateStrategy for FullUpdateStrategy {
-    fn execute(&self, _manager: &mut PackageManager) -> Result<(), PackageError> {
-        println!("Executing full update strategy");
-        Ok(())
+    fn execute(&self, manager: &mut PackageManager) -> Result<(), PackageError> {
+        manager.command.sync()?;
+        manager.command.update_all()
     }
 }
 
-/// Security-only update strategy
+/// Security-only update strategy.
+///
+/// pacman has no security-only update channel; fail honestly rather than
+/// silently performing a full upgrade under a misleading name.
 pub struct SecurityUpdateStrategy;
 
 impl UpdateStrategy for SecurityUpdateStrategy {
     fn execute(&self, _manager: &mut PackageManager) -> Result<(), PackageError> {
-        println!("Executing security-only update strategy");
-        Ok(())
+        Err(PackageError::QueryError(
+            "security-only updates are not supported by the pacman backend".to_string(),
+        ))
     }
 }
 
@@ -384,18 +512,40 @@ mod tests {
         );
     }
 
+    /// True when a working pacman/sigmaos-pacman binary is on PATH.
+    fn pacman_available() -> bool {
+        ["sigmaos-pacman", "pacman"].iter().any(|prog| {
+            std::process::Command::new(prog)
+                .arg("--version")
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false)
+        })
+    }
+
     #[test]
     fn test_pacman_backend_query() {
         let backend = PacmanBackend::new("/etc/pacman.conf");
         let result = backend.search("test");
-        assert!(result.is_ok());
+        if pacman_available() {
+            assert!(result.is_ok());
+        } else {
+            // No pacman on this host: the backend must fail honestly.
+            assert!(result.is_err());
+        }
     }
 
     #[test]
     fn test_pacman_backend_command() {
         let mut backend = PacmanBackend::new("/etc/pacman.conf");
         let result = backend.sync();
-        assert!(result.is_ok());
+        if pacman_available() {
+            assert!(result.is_ok());
+        } else {
+            assert!(result.is_err());
+        }
     }
 
     #[test]
@@ -404,7 +554,11 @@ mod tests {
         let command = Box::new(PacmanBackend::new("/etc/pacman.conf"));
         let mut manager = PackageManager::new(query, command);
         let result = manager.command.sync();
-        assert!(result.is_ok());
+        if pacman_available() {
+            assert!(result.is_ok());
+        } else {
+            assert!(result.is_err());
+        }
     }
 
     #[test]
