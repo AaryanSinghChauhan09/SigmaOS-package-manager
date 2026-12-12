@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-package-manager
-- **Description:** (no description)
-- **Implementation:** Rust crate — 13 source file(s), ~3006 LOC
-- **Language:** rust · **Maturity:** unknown
+- **Description:** Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
+- **Implementation:** Rust crate — 14 source file(s), ~3846 LOC
+- **Language:** rust · **Maturity:** Alpha
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs: add STATUS.md with status, connections, AI rules, and roadmap (2026-12-08)
+- **Last commit:** feat(package-manager): expose backend CLI and stabilize tests (2026-12-12)
 - **Working tree:** clean
 
 ## Connection status
@@ -20,8 +20,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
-- **Provides:** —
-- **Depends on:** —
+- **Provides:** package-backend-api, system-backend-selection, pacman-backend, apt-backend, package-transactions
+- **Depends on:** SigmaOS-apt-get, SigmaOS-dpkg-query, SigmaOS-pacman
 
 ## AI agent rules for future development
 
