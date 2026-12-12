@@ -34,6 +34,7 @@ bash -n tools-sigmaos.sh
 ```
 
 Use an injected command runner in tests. Tests must not invoke real install, remove, upgrade, or database-refresh operations. Cover successful behavior, process failures, malformed output, invalid selectors, explicit backend selection, and transaction integration.
+Keep CLI operations explicit about backend choice and test action parsing/execution with an in-memory backend. Never invoke `sudo` automatically.
 
 ## Keeping the fleet consistent
 

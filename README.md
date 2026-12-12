@@ -12,6 +12,18 @@ Both system backends use argument vectors instead of a shell. The APT adapter re
 
 For the transaction API, select `SystemPackageBackend::new(BackendKind::Apt)` or `SystemPackageBackend::new(BackendKind::Pacman)`. A missing selected tool is an error; there is no implicit cross-distribution fallback.
 
+## Command-line interface
+
+Backend selection is required for every system operation:
+
+```sh
+sigmaos-package-manager --backend apt list
+sigmaos-package-manager --backend apt install editor --version 2.4-1
+sigmaos-package-manager --backend pacman remove editor
+```
+
+Install, remove, and upgrade commands act on the host package database. The CLI does not invoke `sudo` automatically.
+
 `TransactionEngine` applies operations through the `PackageBackend` interface. Its multi-operation rollback is compensating and best-effort; it is not a filesystem snapshot or a guarantee that every system package transaction can be restored exactly.
 
 ## Build and verify

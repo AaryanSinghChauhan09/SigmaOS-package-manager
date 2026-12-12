@@ -8,5 +8,6 @@
 - Keep APT integration behind the existing package backend boundary; backend selection remains explicit.
 - Query only fully installed APT packages, excluding removed entries with residual configuration.
 - Honor version constraints in pacman backend installs and expose explicit system backend selection.
+- Replace the service-state binary stub with an explicit-backend CLI for list, install, remove, and versioned upgrade operations.
 - Replace the arithmetic integration smoke test with a transaction-engine integration check.
 - Initialize the component workspace root before resolving sibling dependencies in `tools-sigmaos.sh`.

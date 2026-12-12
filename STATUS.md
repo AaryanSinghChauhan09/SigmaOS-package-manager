@@ -5,11 +5,11 @@
 ## Current working status
 
 - **Purpose:** a package-backend interface and transaction engine for SigmaOS components.
-- **Implemented:** explicit pacman and Debian-compatible APT adapters selectable through `SystemPackageBackend`; deterministic memory backend; dependency resolver; operation journal; fail-fast command and output handling.
+- **Implemented:** a CLI for package listing/install/remove/upgrade; explicit pacman and Debian-compatible APT adapters selectable through `SystemPackageBackend`; deterministic memory backend; dependency resolver; operation journal; fail-fast command and output handling.
 - **APT boundary:** `AptBackend` queries fully installed package names and versions with `dpkg-query`; install, remove, and versioned upgrade operations run through `apt-get`. It excludes removed packages that retain configuration files. Commands use argv directly, validate package selectors, and do not enable unauthenticated packages.
 - **Selection policy:** the crate does not auto-detect or switch the host distribution. Callers must explicitly choose a backend.
-- **Verification:** offline Cargo suite passes (71 unit tests and 1 integration test); formatting, clippy, and build checks pass. System package changes were not run against the host.
-- **Known limitation:** APT is exposed through the lower-level `PackageBackend` transaction API. The separate high-level `PackageQuery`/`PackageCommand` facade still exposes only its pacman implementation. Multi-operation rollback is compensating and best-effort, not a snapshot restore.
+- **Verification:** offline Cargo suite passes (71 library tests, 7 CLI tests, and 1 integration test); formatting, clippy, and build checks pass. System package changes were not run against the host.
+- **Known limitation:** The new CLI uses the shared backend API, but the older high-level `PackageQuery`/`PackageCommand` facade still exposes only its pacman implementation. Multi-operation rollback is compensating and best-effort, not a snapshot restore.
 
 ## Connection status
 
@@ -32,7 +32,6 @@
 
 ## Development roadmap
 
-1. Integrate backend selection into the high-level query and command facade.
+1. Integrate the shared adapters into the high-level query and command facade, removing duplicate package-tool handling.
 2. Run non-mutating integration checks in supported package-system environments.
-3. Replace the placeholder high-level package facade with adapters over the shared backend API, avoiding duplicate command handling.
-4. Define and test exact rollback semantics before describing multi-package operations as atomic.
+3. Define and test exact rollback semantics before describing multi-package operations as atomic.

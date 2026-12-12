@@ -13,5 +13,5 @@ depends_on = ["SigmaOS-apt-get", "SigmaOS-dpkg-query", "SigmaOS-pacman"]
 
 [maturity]
 status = "Alpha"
-test_evidence = "Offline Cargo tests cover the injected APT and pacman command backends; no privileged live package mutation test is run."
-next_milestone = "Integrate backend selection into the high-level package query and command facade."
+test_evidence = "Offline Cargo tests cover injected APT and pacman command backends and the explicit-backend CLI; no privileged live package mutation test is run."
+next_milestone = "Consolidate the legacy high-level package query and command facade onto the shared backend API."

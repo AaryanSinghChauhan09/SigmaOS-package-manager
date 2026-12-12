@@ -151,6 +151,11 @@ pub struct CommandOutput {
 pub trait CommandRunner {
     /// Execute and capture result.
     fn run(&mut self, prog: &str, args: &[String]) -> Result<CommandOutput, String>;
+
+    /// Run a mutation while allowing the system tool to display its progress.
+    fn run_mutation(&mut self, prog: &str, args: &[String]) -> Result<CommandOutput, String> {
+        self.run(prog, args)
+    }
 }
 
 /// True when `prog` resolves on PATH.
@@ -179,6 +184,18 @@ impl CommandRunner for SystemRunner {
             stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
         })
     }
+
+    fn run_mutation(&mut self, prog: &str, args: &[String]) -> Result<CommandOutput, String> {
+        let status = std::process::Command::new(prog)
+            .args(args)
+            .status()
+            .map_err(|e| e.to_string())?;
+        Ok(CommandOutput {
+            status: status.code().unwrap_or(-1),
+            stdout: String::new(),
+            stderr: String::new(),
+        })
+    }
 }
 
 impl<R: CommandRunner> PacmanBackend<R> {
@@ -205,13 +222,13 @@ impl<R: CommandRunner> PacmanBackend<R> {
         full.extend(args[1..].iter().cloned());
         // Prefer sigmaos-pacman — it accepts pacman-style flags natively.
         let prog = self.program();
-        let output = self
-            .runner
-            .run(prog, &full)
-            .map_err(|e| BackendError::ToolFailed {
-                tool: prog.into(),
-                stderr: e,
-            })?;
+        let output =
+            self.runner
+                .run_mutation(prog, &full)
+                .map_err(|e| BackendError::ToolFailed {
+                    tool: prog.into(),
+                    stderr: e,
+                })?;
         if output.status != 0 {
             return Err(BackendError::ToolFailed {
                 tool: prog.into(),
@@ -328,6 +345,27 @@ impl<R: CommandRunner> AptBackend<R> {
         Ok(output)
     }
 
+    fn invoke_mutation(&mut self, tool: &str, args: &[String]) -> Result<(), BackendError> {
+        let output =
+            self.runner
+                .run_mutation(tool, args)
+                .map_err(|stderr| BackendError::ToolFailed {
+                    tool: tool.into(),
+                    stderr,
+                })?;
+        if output.status != 0 {
+            return Err(BackendError::ToolFailed {
+                tool: tool.into(),
+                stderr: if output.stderr.trim().is_empty() {
+                    format!("exit status {}", output.status)
+                } else {
+                    output.stderr
+                },
+            });
+        }
+        Ok(())
+    }
+
     fn install_spec(name: &str, version: Option<&str>) -> Result<String, BackendError> {
         validate_deb_package_name(name)?;
         if let Some(version) = version {
@@ -399,25 +437,22 @@ impl<R: CommandRunner> PackageBackend for AptBackend<R> {
     fn install(&mut self, name: &str, version: Option<&str>) -> Result<(), BackendError> {
         let package = Self::install_spec(name, version)?;
         let apt_get = self.apt_get.clone();
-        self.invoke(&apt_get, &Self::apt_args("install", Some(package), false))?;
-        Ok(())
+        self.invoke_mutation(&apt_get, &Self::apt_args("install", Some(package), false))
     }
 
     fn remove(&mut self, name: &str) -> Result<(), BackendError> {
         validate_deb_package_name(name)?;
         let apt_get = self.apt_get.clone();
-        self.invoke(
+        self.invoke_mutation(
             &apt_get,
             &Self::apt_args("remove", Some(name.into()), false),
-        )?;
-        Ok(())
+        )
     }
 
     fn upgrade(&mut self, name: &str, _old: &str, new: &str) -> Result<(), BackendError> {
         let package = Self::install_spec(name, Some(new))?;
         let apt_get = self.apt_get.clone();
-        self.invoke(&apt_get, &Self::apt_args("install", Some(package), true))?;
-        Ok(())
+        self.invoke_mutation(&apt_get, &Self::apt_args("install", Some(package), true))
     }
 
     fn name(&self) -> &'static str {
