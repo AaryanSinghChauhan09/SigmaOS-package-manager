@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 14 source file(s), ~3846 LOC
 - **Language:** rust · **Maturity:** Alpha
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** feat(package-manager): expose backend CLI and stabilize tests (2026-12-12)
+- **Last commit:** docs: add repository-hosted package manager wiki (2026-12-12)
 - **Working tree:** clean
 
 ## Connection status
