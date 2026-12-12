@@ -284,7 +284,7 @@ impl Default for SigmaPackageManager {
     }
 }
 
-/// Global SigmaPackageManager instance (placeholder for actual global state)
+/// Process-wide SigmaPackageManager instance.
 static SIGMAPACKAGEMANAGER_INSTANCE: std::sync::OnceLock<std::sync::Mutex<SigmaPackageManager>> =
     std::sync::OnceLock::new();
 
@@ -317,6 +317,16 @@ pub fn install_package(package_id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    static GLOBAL_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn reset_global_manager() {
+        init_sigmapackagemanager();
+        let mut manager = get_sigmapackagemanager().unwrap();
+        manager.packages.clear();
+        manager.repositories.clear();
+        manager.stop();
+    }
 
     #[test]
     fn test_package_creation() {
@@ -456,7 +466,8 @@ mod tests {
 
     #[test]
     fn test_global_instance() {
-        init_sigmapackagemanager();
+        let _guard = GLOBAL_TEST_LOCK.lock().unwrap();
+        reset_global_manager();
 
         assert!(get_sigmapackagemanager().is_some());
 
@@ -469,7 +480,8 @@ mod tests {
 
     #[test]
     fn test_convenience_add_package() {
-        init_sigmapackagemanager();
+        let _guard = GLOBAL_TEST_LOCK.lock().unwrap();
+        reset_global_manager();
 
         let package = Package::new(
             "pkg1".to_string(),
@@ -489,7 +501,8 @@ mod tests {
 
     #[test]
     fn test_convenience_install_package() {
-        init_sigmapackagemanager();
+        let _guard = GLOBAL_TEST_LOCK.lock().unwrap();
+        reset_global_manager();
 
         let package = Package::new(
             "pkg1".to_string(),

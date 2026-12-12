@@ -9,6 +9,10 @@ description = "SigmaOS package-manager component SigmaOS-native component"
 name = "sigmaos_package_manager"
 path = "src/lib.rs"
 
+[[bin]]
+name = "sigmaos-package-manager"
+path = "src/main.rs"
+
 [dependencies]
 anyhow = "1.0.104"
 serde = { version = "1.0.229", features = ["derive"] }

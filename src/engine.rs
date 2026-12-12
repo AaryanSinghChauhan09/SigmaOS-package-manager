@@ -40,9 +40,8 @@ impl<'a, B: PackageBackend> TransactionEngine<'a, B> {
             Op::Upgrade(a, b) => {
                 // old version is looked up lazily; backends that need it
                 // receive the recorded "from" string.
-                let old = self
-                    .backend
-                    .installed()
+                let installed = self.backend.installed()?;
+                let old = installed
                     .get(a)
                     .cloned()
                     .unwrap_or_else(|| "unknown".into());

@@ -1,8 +1,17 @@
 [component]
 name = "SigmaOS-package-manager"
 version = "0.1.0"
-maturity = "alpha"
 tier = 3
-owner = "SigmaOS Team"
-purpose = "Atomic package transaction management with dependency resolution"
-dependencies = ["SigmaOS-dpkg", "SigmaOS-apt"]
+stability = "alpha"
+language = "rust"
+description = "Package backend API with pacman and Debian-compatible APT adapters and a transaction engine."
+upstream = []
+
+[contract]
+provides = ["package-backend-api", "system-backend-selection", "pacman-backend", "apt-backend", "package-transactions"]
+depends_on = ["SigmaOS-apt-get", "SigmaOS-dpkg-query", "SigmaOS-pacman"]
+
+[maturity]
+status = "Alpha"
+test_evidence = "Offline Cargo tests cover injected APT and pacman command backends and the explicit-backend CLI; no privileged live package mutation test is run."
+next_milestone = "Consolidate the legacy high-level package query and command facade onto the shared backend API."
