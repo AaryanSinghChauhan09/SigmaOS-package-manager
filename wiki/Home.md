@@ -1,18 +1,22 @@
-# SigmaOS-package-manager
+# SigmaOS Package Manager
 
-SigmaOS -package-manager component.
+This component provides package-tool adapters and a shared backend interface for SigmaOS components.
 
-## Overview
+## Backends
 
-`SigmaOS-package-manager` is a SigmaOS component repository. It follows the fleet-wide
-engineering principles: single responsibility, fail-fast errors, secure
-defaults, AAA-tested code, and SigmaOS identity only.
+- The pacman adapter supports the Arch-based edition.
+- The APT adapter supports explicit Debian-compatible package operations through `apt-get` and reports fully installed package state through `dpkg-query`.
+- The memory adapter supports deterministic tests and dry-run integrations.
 
-## Component Contract
+Select a system backend explicitly with `SystemPackageBackend` and `BackendKind`. Both backends use argv without a shell and reject invalid package selectors. A missing selected tool is an error; the package manager does not silently switch to another package database.
 
-See `COMPONENT.toml` for the machine-readable contract (`provides`,
-`depends_on`, maturity). See `AGENTS.md` for agent/contributor rules.
+## Current status
 
-## See Also
+The APT and pacman adapters are covered by injected-runner tests. The high-level query and command facade still uses its pacman implementation; wiring it through the shared backend API is the next milestone. Live package mutation and exact rollback across a multi-operation transaction are not yet verified.
 
-- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector and registry
+## Related components
+
+- [SigmaOS apt-get adapter](SigmaOS-apt-get)
+- [SigmaOS dpkg query adapter](SigmaOS-dpkg-query)
+- [SigmaOS pacman adapter](SigmaOS-pacman)
+- [SigmaOS connector and component registry](https://github.com/AaryanSinghChauhan09/SigmaOS)

@@ -1,16 +1,30 @@
-# SigmaOS-package-manager
+# SigmaOS Package Manager
 
-Package manager component for SigmaOS
+This repository contains the package backend API and transaction engine used by SigmaOS components.
 
-- **Category:** Package Management
-- **Engine:** sources_manager
-- **Language:** Rust
+## Backends
 
-## Build & Test
+- `backend::PacmanBackend` runs package queries and operations through the system package tool used by the Arch-based edition.
+- `backend::AptBackend` queries installed packages with `dpkg-query` and performs versioned install, removal, and upgrade operations with `apt-get` on Debian-compatible systems.
+- `backend::MemoryBackend` provides deterministic package state for tests and dry-run integrations.
+
+Both system backends use argument vectors instead of a shell. The APT adapter rejects malformed package selectors, ends option parsing before package names, and leaves unauthenticated-package overrides disabled. Select a backend explicitly; this crate does not silently change the host's package source or distribution.
+
+For the transaction API, select `SystemPackageBackend::new(BackendKind::Apt)` or `SystemPackageBackend::new(BackendKind::Pacman)`. A missing selected tool is an error; there is no implicit cross-distribution fallback.
+
+`TransactionEngine` applies operations through the `PackageBackend` interface. Its multi-operation rollback is compensating and best-effort; it is not a filesystem snapshot or a guarantee that every system package transaction can be restored exactly.
+
+## Build and verify
 
 ```sh
 cargo build
 cargo test
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --all -- --check
 ```
 
-Part of the SigmaOS multi-repository component ecosystem.
+Package-manager mutations affect the host when a system backend is selected. Tests use an injected command runner and never execute package mutations.
+
+## Component contract
+
+See [`COMPONENT.toml`](COMPONENT.toml) for interfaces and dependencies, [`STATUS.md`](STATUS.md) for current implementation boundaries, and the GitHub Wiki for component documentation.
