@@ -18,3 +18,7 @@ cargo fmt --check
 - Tests follow AAA pattern.
 - Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
 - For package backend changes, read `skills/package-manager-maintenance/SKILL.md` before editing.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-package-manager-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
