@@ -1,6 +1,6 @@
 ---
 name: sigmaos-package-manager-maintenance
-description: Maintain SigmaOS-package-manager (system): Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
+description: "Maintain SigmaOS-package-manager (system): Package backend API with pacman and Debian-compatible APT adapters and a transaction engine."
 ---
 
 # SigmaOS-package-manager Maintenance & Parity Skill
