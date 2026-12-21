@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust — 15 source file(s), ~3867 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Alpha
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(skill): fill maintenance status fields from STATUS.md (2026-12-21)
-- **Working tree:** clean
+- **Last commit:** docs: refresh STATUS.md what's-next + skill maturity + generated snapshots (2026-12-21)
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
@@ -22,6 +22,15 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** package-backend-api, system-backend-selection, pacman-backend, apt-backend, package-transactions
 - **Depends on:** SigmaOS-apt-get, SigmaOS-dpkg-query, SigmaOS-pacman
+
+## What's next
+
+- **Declared maturity:** `Alpha`
+- **Next milestone:** Consolidate the legacy high-level package query and command facade onto the shared backend API.
+- **Test evidence:** Offline Cargo tests cover injected APT and pacman command backends and the explicit-backend CLI; no privileged live package mutation test is run.
+- Declared next milestone: Consolidate the legacy high-level package query and command facade onto the shared backend API.
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
 ## AI agent rules for future development
 
