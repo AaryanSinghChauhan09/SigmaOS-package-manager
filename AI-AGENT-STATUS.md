@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-package-manager
 - **Description:** Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
-- **Implementation:** Rust crate — 14 source file(s), ~3846 LOC
+- **Implementation:** Rust — 15 source file(s), ~3867 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Alpha
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(agents): fix dangling skill path reference (2026-12-21)
+- **Last commit:** docs(skill): fill maintenance status fields from STATUS.md (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
