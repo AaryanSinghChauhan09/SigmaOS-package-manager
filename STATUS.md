@@ -35,3 +35,16 @@
 1. Integrate the shared adapters into the high-level query and command facade, removing duplicate package-tool handling.
 2. Run non-mutating integration checks in supported package-system environments.
 3. Define and test exact rollback semantics before describing multi-package operations as atomic.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `Alpha`
+- **Next milestone:** Consolidate the legacy high-level package query and command facade onto the shared backend API.
+- **Test evidence:** Offline Cargo tests cover injected APT and pacman command backends and the explicit-backend CLI; no privileged live package mutation test is run.
+- Declared next milestone: Consolidate the legacy high-level package query and command facade onto the shared backend API.
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
