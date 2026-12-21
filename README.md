@@ -40,3 +40,12 @@ Package-manager mutations affect the host when a system backend is selected. Tes
 ## Component contract
 
 See [`COMPONENT.toml`](COMPONENT.toml) for interfaces and dependencies, [`STATUS.md`](STATUS.md) for current implementation boundaries, and the GitHub Wiki for component documentation.
+
+## See Also
+
+- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
+- [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
+- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
+- [SigmaOS-apt-get](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-get) — declared dependency
+- [SigmaOS-dpkg-query](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-query) — declared dependency
+- [SigmaOS-pacman](https://github.com/AaryanSinghChauhan09/SigmaOS-pacman) — declared dependency
