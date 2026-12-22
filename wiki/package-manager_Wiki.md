@@ -6,7 +6,7 @@ Package backend API with pacman and Debian-compatible APT adapters and a transac
 
 SigmaOS-package-manager is a SigmaOS component. **Language:** rust · **Tier:** 3 · **Stability:** alpha
 
-**Provides:** `package-backend-api` `system-backend-selection` `pacman-backend` `apt-backend` `package-transactions`
+**Provides:** `package-backend-api`, `system-backend-selection`, `pacman-backend`, `apt-backend`, `package-transactions`
 
 **Depends on:** `SigmaOS-apt-get` `SigmaOS-dpkg-query` `SigmaOS-pacman`
 
