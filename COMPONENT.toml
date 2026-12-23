@@ -5,6 +5,7 @@ tier = 3
 stability = "alpha"
 language = "rust"
 description = "Package backend API with pacman and Debian-compatible APT adapters and a transaction engine."
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
