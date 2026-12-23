@@ -41,6 +41,12 @@ Package-manager mutations affect the host when a system backend is selected. Tes
 
 See [`COMPONENT.toml`](COMPONENT.toml) for interfaces and dependencies, [`STATUS.md`](STATUS.md) for current implementation boundaries, and the GitHub Wiki for component documentation.
 
+## What's next
+
+- Declared next milestone: Consolidate the legacy high-level package query and command facade onto the shared backend API.
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
