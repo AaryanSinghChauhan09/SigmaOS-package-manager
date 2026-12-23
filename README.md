@@ -52,6 +52,6 @@ See [`COMPONENT.toml`](COMPONENT.toml) for interfaces and dependencies, [`STATUS
 - [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
 - [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
 - [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
-- [SigmaOS-apt-get](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-get) — declared dependency
-- [SigmaOS-dpkg-query](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-query) — declared dependency
-- [SigmaOS-pacman](https://github.com/AaryanSinghChauhan09/SigmaOS-pacman) — declared dependency
+- [SigmaOS-apt-get](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-get) — apt-get command parser (update/install/remove/upgrade) with dry-run + error model.
+- [SigmaOS-dpkg-query](https://github.com/AaryanSinghChauhan09/SigmaOS-dpkg-query) — dpkg-query(1)-compatible package database query tool (-l/-W/-s/-S/-L)
+- [SigmaOS-pacman](https://github.com/AaryanSinghChauhan09/SigmaOS-pacman) — Universal Pacman wrapper for SigmaOS. Delegates to the system's pacman while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Generates /etc/pacman.d/sigmaos.conf with core/extra mirrors if needed.
