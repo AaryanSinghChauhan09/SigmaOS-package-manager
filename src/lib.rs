@@ -455,6 +455,7 @@ impl std::error::Error for RegistryError {}
 
 pub mod backend;
 pub mod config;
+pub mod deb822;
 pub mod engine;
 pub mod error;
 pub mod history;
