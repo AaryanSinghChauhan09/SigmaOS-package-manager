@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-package-manager
 - **Description:** Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
-- **Implementation:** Rust — 15 source file(s), ~3867 LOC + 1 shell script(s), ~78 LOC
-- **Language:** rust · **Maturity:** Alpha
+- **Implementation:** Rust — 16 source file(s), ~4164 LOC + 1 shell script(s), ~78 LOC
+- **Language:** rust · **Maturity:** Beta
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(readme): replace placeholder See-Also tails with registry descriptions (2026-12-23)
+- **Last commit:** skills: add 10-distro parity benchmarks (2026-12-24)
 - **Working tree:** clean
 
 ## Connection status
@@ -25,9 +25,9 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 ## What's next
 
-- **Declared maturity:** `Alpha`
+- **Declared maturity:** `Beta`
 - **Next milestone:** Consolidate the legacy high-level package query and command facade onto the shared backend API.
-- **Test evidence:** Offline Cargo tests cover injected APT and pacman command backends and the explicit-backend CLI; no privileged live package mutation test is run.
+- **Test evidence:** cargo test: 78 lib + 8 integration tests incl. deb822 Packages-index/Depends parsing feeding DependencyResolver, APT/pacman backend adapters; CI green (run 51561762675); clippy/fmt clean
 - Declared next milestone: Consolidate the legacy high-level package query and command facade onto the shared backend API.
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
