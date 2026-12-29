@@ -469,6 +469,22 @@ pub mod sigmapackagemanager;
 pub mod sigmapackagemanager2;
 pub mod sigmapkg;
 
+/// Backwards-compatible component handle (kept for existing callers/tests).
+#[derive(Debug, Default)]
+pub struct Component {
+    #[allow(dead_code)]
+    name: &'static str,
+}
+
+impl Component {
+    /// Create the component handle.
+    pub fn new() -> Self {
+        Self {
+            name: "SigmaOS Component",
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -592,21 +608,5 @@ mod tests {
 
         let security_strategy = SecurityUpdateStrategy;
         let _ = security_strategy.execute(&mut manager);
-    }
-}
-
-/// Backwards-compatible component handle (kept for existing callers/tests).
-#[derive(Debug, Default)]
-pub struct Component {
-    #[allow(dead_code)]
-    name: &'static str,
-}
-
-impl Component {
-    /// Create the component handle.
-    pub fn new() -> Self {
-        Self {
-            name: "SigmaOS Component",
-        }
     }
 }
