@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
- Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
+ SigmaOS component: Package backend API with pacman and Debian-compatible APT adapters and a transaction engine.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
