@@ -68,7 +68,7 @@ Package-manager mutations affect the host when a system backend is selected. Tes
 
 ## Component contract
 
-See [`COMPONENT.toml`](COMPONENT.toml) for interfaces and dependencies, [`STATUS.md`](STATUS.md) for current implementation boundaries, and the GitHub Wiki for component documentation.
+See [`COMPONENT.toml`](../COMPONENT.toml) for interfaces and dependencies, [`STATUS.md`](../STATUS.md) for current implementation boundaries, and the GitHub Wiki for component documentation.
 
 ## What's next
 
