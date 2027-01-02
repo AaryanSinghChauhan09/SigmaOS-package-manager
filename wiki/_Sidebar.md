@@ -1,6 +1,7 @@
 ## SigmaOS-package-manager
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-package-manager — Development Plan
 - [package-manager_Wiki](package-manager_Wiki.md) — SigmaOS-package-manager Component Wiki
 
 ## Fleet
